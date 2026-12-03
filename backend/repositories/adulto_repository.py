@@ -49,7 +49,7 @@ def actualizar_adulto(db: Session, adulto_id: int, datos_nuevos: AdultoMayorCrea
     adulto = db.query(AdultoMayor).filter(AdultoMayor.id == adulto_id).first()
     if adulto:
         adulto.nombre_completo = datos_nuevos.nombre_completo
-        adulto.edad = datos_nuevos.edad
+        adulto.fecha_nacimiento = datos_nuevos.fecha_nacimiento # <-- CORREGIDO
         adulto.enfermedades = datos_nuevos.enfermedades
         adulto.familiar_responsable = datos_nuevos.familiar_responsable
         adulto.telefono_contacto = datos_nuevos.telefono_contacto

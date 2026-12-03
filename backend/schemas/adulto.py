@@ -3,7 +3,7 @@ from typing import Optional
 
 class AdultoMayorBase(BaseModel):
     nombre_completo: str
-    edad: int
+    fecha_nacimiento: str # <-- CAMBIO: Ahora es fecha_nacimiento en lugar de edad
     enfermedades: Optional[str] = None
     familiar_responsable: str
     telefono_contacto: str
@@ -23,6 +23,7 @@ class AdultoMayorResponse(AdultoMayorBase):
 
 class VisitaBase(BaseModel):
     adulto_id: int
+    usuario_id: int # <-- NUEVO CAMPO (conecta con el usuario)
     fecha: str
     observaciones: str
     visitado_por: str
