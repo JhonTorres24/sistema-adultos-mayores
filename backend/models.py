@@ -15,7 +15,7 @@ class AdultoMayor(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     nombre_completo = Column(String, index=True)
-    edad = Column(Integer)
+    fecha_nacimiento = Column(String) # <-- AQUÍ ESTÁ EL CAMBIO
     enfermedades = Column(Text, nullable=True)
     familiar_responsable = Column(String)
     telefono_contacto = Column(String)
@@ -27,6 +27,7 @@ class Visita(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     adulto_id = Column(Integer, index=True) # El ID del adulto mayor al que se visita
+    usuario_id = Column(Integer, index=True) # <-- AQUÍ ESTÁ EL OTRO CAMBIO
     fecha = Column(String) # Guardaremos la fecha como texto por ahora (ej: "2026-11-13")
     observaciones = Column(Text)
     visitado_por = Column(String) # Nombre del cuidador
