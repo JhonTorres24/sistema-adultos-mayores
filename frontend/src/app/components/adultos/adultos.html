@@ -65,7 +65,7 @@
           <button class="btn btn-light d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">
             <div class="text-end d-none d-lg-block">
               <p class="mb-0 fw-bold small">{{ nombreUsuario }}</p>
-<small class="text-muted" style="font-size: 0.75rem;">Cuenta Activa</small>
+              <small class="text-muted" style="font-size: 0.75rem;">Cuenta Activa</small>
             </div>
             <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
               <i class="bi bi-person-fill fs-5"></i>
@@ -178,7 +178,8 @@
                       </div>
                     </div>
                   </td>
-                  <td class="fw-semibold">{{ adulto.edad }} años</td>
+                  <!-- AQUÍ SE USA LA FUNCIÓN PARA CALCULAR LA EDAD -->
+                  <td class="fw-semibold">{{ calcularEdad(adulto.fecha_nacimiento) }} años</td>
                   <td>
                     <div class="small fw-bold">{{ adulto.ultima_visita_fecha }}</div>
                     <div class="small text-muted"><i class="bi bi-person"></i> {{ adulto.ultima_visita_por }}</div>
@@ -249,9 +250,10 @@
                   <label class="form-label fw-bold small">Nombre completo <span class="text-danger">*</span></label>
                   <input type="text" class="form-control" [(ngModel)]="nuevoAdulto.nombre_completo" name="nombre" required placeholder="Ej: María Elena Rodríguez Sánchez">
                 </div>
+                <!-- CAMBIO: Fecha de nacimiento en lugar de Edad -->
                 <div class="col-md-6">
-                  <label class="form-label fw-bold small">Edad <span class="text-danger">*</span></label>
-                  <input type="number" class="form-control" [(ngModel)]="nuevoAdulto.edad" name="edad" required placeholder="Ej: 78">
+                  <label class="form-label fw-bold small">Fecha de Nacimiento <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" [(ngModel)]="nuevoAdulto.fecha_nacimiento" name="fecha_nacimiento" required>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label fw-bold small">Teléfono / DNI</label>

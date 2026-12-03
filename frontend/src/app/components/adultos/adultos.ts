@@ -15,28 +15,30 @@ import Swal from 'sweetalert2';
   styleUrl: './adultos.css'
 })
 export class AdultosComponent implements OnInit {
-  // Listas de adultos
   adultos: AdultoMayor[] = [];
   adultosFiltrados: AdultoMayor[] = [];
   filtroBusqueda: string = '';
   nombreUsuario: string = 'Administrador';
   
-  // Variables para las tarjetas de resumen
   adultosCriticos: number = 0;
   visitasPendientes: number = 0;
 
-  // Control de Modales
   mostrarModalRegistro: boolean = false;
   mostrarHistorial: boolean = false;
   
-  // Variables para el Historial de Visitas
   adultoSeleccionado: AdultoMayor | null = null;
   visitas: any[] = [];
-  nuevaVisita = { adulto_id: 0, fecha: new Date().toISOString().split('T')[0], observaciones: '', visitado_por: '' };
+  nuevaVisita = { adulto_id: 0, usuario_id: 0, fecha: new Date().toISOString().split('T')[0], observaciones: '', visitado_por: '' };
 
   // Objeto para el formulario de registro/edición
   nuevoAdulto: AdultoMayor = {
-    nombre_completo: '', edad: 0, enfermedades: '', familiar_responsable: '', telefono_contacto: '', direccion: '', estado: 'Estable'
+    nombre_completo: '', 
+    fecha_nacimiento: '', // <-- CAMBIO: Ahora es fecha_nacimiento
+    enfermedades: '', 
+    familiar_responsable: '', 
+    telefono_contacto: '', 
+    direccion: '', 
+    estado: 'Estable'
   };
 
   constructor(
@@ -47,26 +49,17 @@ export class AdultosComponent implements OnInit {
     private router: Router
   ) {}
 
-  /**
-   * Al inicializar el componente:
-   * 1. Lee el Token para mostrar el nombre del usuario.
-   * 2. Carga la lista de adultos desde la base de datos.
-   * 3. Escucha los parámetros de la URL (para abrir modales automáticamente).
-   */
   ngOnInit() {
-    // 1. Obtener el nombre del usuario desde el Token
     const token = localStorage.getItem('token');
     if (token) {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      const correo = payload.sub; // ej: roy@ejemplo.com
-      let nombre = correo.split('@')[0]; // Sacamos "roy"
-      this.nombreUsuario = nombre.charAt(0).toUpperCase() + nombre.slice(1); // "Roy"
+      const correo = payload.sub; 
+      let nombre = correo.split('@')[0]; 
+      this.nombreUsuario = nombre.charAt(0).toUpperCase() + nombre.slice(1); 
     }
 
-    // 2. Cargar los adultos
     this.cargarAdultos();
     
-    // 3. Escuchar parámetros de la URL (Redirecciones desde el menú)
     this.route.queryParams.subscribe(params => {
       if (params['abrirFormulario'] === 'true') {
         this.abrirModalRegistro(); 
@@ -90,17 +83,12 @@ export class AdultosComponent implements OnInit {
     });
   }
 
-  /**
-   * Obtiene la lista de adultos mayores desde el backend.
-   * También calcula los totales para las tarjetas de resumen (críticos y visitas pendientes).
-   */
   cargarAdultos() {
     this.adultoService.listarAdultos().subscribe({
       next: (data) => {
         this.adultos = data;
         this.filtrarAdultos();
         
-        // Calculamos los totales para las tarjetas
         this.adultosCriticos = this.adultos.filter(a => a.estado === 'Crítico').length;
         this.visitasPendientes = this.adultos.filter(a => !a.ultima_visita_fecha || a.ultima_visita_fecha === 'Sin visitas').length;
 
@@ -114,10 +102,6 @@ export class AdultosComponent implements OnInit {
     });
   }
 
-  /**
-   * Filtra la lista de adultos según el texto ingresado en el buscador.
-   * Busca coincidencias en el nombre del adulto o en el nombre del familiar.
-   */
   filtrarAdultos() {
     if (!this.filtroBusqueda) {
       this.adultosFiltrados = [...this.adultos];
@@ -139,11 +123,6 @@ export class AdultosComponent implements OnInit {
     this.mostrarModalRegistro = false;
   }
 
-  /**
-   * Guarda los datos del formulario.
-   * Si el objeto tiene ID, realiza una actualización (PUT).
-   * Si no tiene ID, realiza una creación (POST).
-   */
   guardarAdulto() {
     if (this.nuevoAdulto.id) {
       const idParaActualizar = Number(this.nuevoAdulto.id);
@@ -171,13 +150,16 @@ export class AdultosComponent implements OnInit {
 
   limpiarFormulario() {
     this.nuevoAdulto = {
-      nombre_completo: '', edad: 0, enfermedades: '', familiar_responsable: '', telefono_contacto: '', direccion: '', estado: 'Estable'
+      nombre_completo: '', 
+      fecha_nacimiento: '', // <-- CAMBIO
+      enfermedades: '', 
+      familiar_responsable: '', 
+      telefono_contacto: '', 
+      direccion: '', 
+      estado: 'Estable'
     };
   }
 
-  /**
-   * Carga los datos de un adulto en el formulario para poder editarlo.
-   */
   editarAdulto(adulto: AdultoMayor) {
     this.nuevoAdulto = { 
       ...adulto, 
@@ -186,9 +168,6 @@ export class AdultosComponent implements OnInit {
     this.mostrarModalRegistro = true; 
   }
 
-  /**
-   * Elimina un adulto mayor previa confirmación del usuario.
-   */
   eliminarAdulto(id: number) {
     Swal.fire({
       title: '¿Estás seguro?',
@@ -212,9 +191,6 @@ export class AdultosComponent implements OnInit {
     });
   }
 
-  /**
-   * Abre el modal del historial de visitas y carga las visitas del adulto seleccionado.
-   */
   verHistorial(adulto: AdultoMayor) {
     this.adultoSeleccionado = adulto;
     this.nuevaVisita.adulto_id = adulto.id!;
@@ -222,9 +198,6 @@ export class AdultosComponent implements OnInit {
     this.cargarVisitas(adulto.id!);
   }
 
-  /**
-   * Obtiene las visitas de la base de datos para un adulto específico.
-   */
   cargarVisitas(adultoId: number) {
     this.visitas = []; 
     this.adultoService.obtenerVisitas(adultoId).subscribe({
@@ -236,10 +209,6 @@ export class AdultosComponent implements OnInit {
     });
   }
 
-  /**
-   * Registra una nueva visita en el historial del adulto mayor.
-   * Valida que los campos no estén vacíos antes de enviarlos.
-   */
   guardarVisita() {
     if (!this.nuevaVisita.visitado_por || !this.nuevaVisita.observaciones) {
       Swal.fire('Atención', 'Llena todos los campos de la visita.', 'info');
@@ -263,10 +232,6 @@ export class AdultosComponent implements OnInit {
     this.visitas = [];
   }
 
-  /**
-   * Genera un resumen estadístico del padrón (Total, Estables, Pendientes, Críticos).
-   * Lo muestra en una ventana de SweetAlert simulando la descarga de un PDF.
-   */
   generarReporteSimulado() {
     const total = this.adultos.length;
     const criticos = this.adultos.filter(a => a.estado === 'Crítico').length;
@@ -347,15 +312,8 @@ export class AdultosComponent implements OnInit {
     });
   }
 
-  /**
-   * Filtra la tabla por el nombre de un cuidador específico.
-   * Muestra un SweetAlert con un <select> que contiene todos los cuidadores únicos.
-   */
   filtrarPorCuidador() {
-    // Creamos una lista de los familiares únicos
     const cuidadoresUnicos = [...new Set(this.adultos.map(a => a.familiar_responsable))];
-    
-    // Creamos las opciones para el SweetAlert
     const opcionesHTML = cuidadoresUnicos.map(c => `<option value="${c}">${c}</option>`).join('');
 
     Swal.fire({
@@ -378,13 +336,30 @@ export class AdultosComponent implements OnInit {
       if (result.isConfirmed) {
         const cuidadorSeleccionado = result.value;
         if (!cuidadorSeleccionado) {
-          this.filtroBusqueda = ''; // Si elige "Todos", limpiamos la búsqueda
+          this.filtroBusqueda = ''; 
         } else {
-          // Buscamos por el nombre del cuidador
           this.filtroBusqueda = cuidadorSeleccionado;
         }
         this.filtrarAdultos();
       }
     });
+  }
+
+  /**
+   * Calcula la edad exacta a partir de la fecha de nacimiento.
+   * Este método reemplaza el guardar la edad directamente en la base de datos.
+   */
+  calcularEdad(fechaNacimiento: string | undefined): number {
+    if (!fechaNacimiento) return 0;
+    const hoy = new Date();
+    const fechaNac = new Date(fechaNacimiento);
+    let edad = hoy.getFullYear() - fechaNac.getFullYear();
+    const mes = hoy.getMonth() - fechaNac.getMonth();
+    
+    // Si aún no ha pasado el mes de su cumpleaños, le restamos 1 año
+    if (mes < 0 || (mes === 0 && hoy.getDate() < fechaNac.getDate())) {
+      edad--;
+    }
+    return edad;
   }
 }
